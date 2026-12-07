@@ -1,0 +1,22 @@
+# systemd unit for running without Docker. Assumes the project lives in /opt/strixcharts with a .venv inside
+# (run ./start.sh once as that user, or: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt).
+# Install:  sudo cp deploy/strixcharts.service /etc/systemd/system/ && sudo systemctl enable --now strixcharts
+[Unit]
+Description=StrixCharts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=strix
+WorkingDirectory=/opt/strixcharts
+ExecStart=/opt/strixcharts/.venv/bin/python -m server --no-browser
+Restart=on-failure
+RestartSec=3
+# keeps data/ writable, everything else read-only
+ProtectSystem=strict
+ReadWritePaths=/opt/strixcharts/data
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+# HTTPS (automatic certificate) + password in front of an app that has no login of its own.
+# WebSockets (/api/live/ws) are proxied automatically by Caddy.
+{$DOMAIN} {
+	basic_auth {
+		{$AUTH_USER} {$AUTH_HASH}
+	}
+	encode zstd gzip
+	reverse_proxy strixcharts:8765 {
+		flush_interval -1          # do not buffer: live feed + progress polling stay real-time
+	}
+}
